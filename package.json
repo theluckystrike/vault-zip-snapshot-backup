@@ -1,0 +1,16 @@
+{
+  "name": "vault-zip-snapshot-backup",
+  "version": "1.0.0",
+  "description": "Create timestamped local vault backup manifests with folder exclusions and restore verification.",
+  "main": "main.js",
+  "scripts": {
+    "build": "esbuild src/main.ts --bundle --external:obsidian --format=cjs --target=es2020 --outfile=main.js",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "esbuild": "^0.24.0",
+    "obsidian": "latest",
+    "typescript": "^5.6.0",
+    "vitest": "^2.1.0"
+  }
+}
