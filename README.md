@@ -4,7 +4,7 @@ Create timestamped local vault backup manifests with folder exclusions and resto
 
 ## What this plugin does
 
-Vault Zip Snapshot Backup runs locally inside your Obsidian vault with zero cloud dependencies. It works offline on desktop and mobile and keeps your Markdown files plain and portable.
+Vault Zip Snapshot Backup runs locally inside your Obsidian vault with zero cloud dependencies. Open the snapshot modal from the ribbon icon or command palette to preview included files and total size, save timestamped JSON backup manifests, and verify your vault against the latest manifest.
 
 ## Install with BRAT
 
@@ -18,8 +18,9 @@ Vault Zip Snapshot Backup runs locally inside your Obsidian vault with zero clou
 - Generate SHA-256 restore verification manifests per snapshot
 - Schedule automatic pre-edit backup checkpoints locally
 
-One $29 lifetime sponsorship activates Pro across all 270+ NoteMods Obsidian plugins, or you can choose the $9 monthly plan on GitHub Sponsors.
+One $29 lifetime sponsorship activates Pro across all 278+ NoteMods Obsidian plugins, or you can pick the $9/mo monthly plan (cancel anytime) on GitHub Sponsors.
 
-- [Get lifetime Pro ($29 once)](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690565)
+- [Get lifetime Pro ($29 once)](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690565&frequency=one-time)
+- [Subscribe monthly ($9/mo, cancel anytime)](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690564&frequency=recurring)
 - [Free Obsidian browser tools](https://notemods.com/tools/)
 - [Download Obsidian Starter Vaults](https://notemods.com/starter-vault/)

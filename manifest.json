@@ -1,11 +1,11 @@
 {
   "id": "vault-zip-snapshot-backup",
   "name": "Vault Zip Snapshot Backup",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "minAppVersion": "1.6.0",
   "description": "Create timestamped local vault backup manifests with folder exclusions and restore verification.",
   "author": "Mike (NoteMods)",
   "authorUrl": "https://notemods.com/",
-  "fundingUrl": "https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690565",
+  "fundingUrl": "https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690565&frequency=one-time",
   "isDesktopOnly": false
 }
