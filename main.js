@@ -34,7 +34,7 @@ var import_obsidian = require("obsidian");
 
 // src/core.ts
 function normalizeVaultPath(p) {
-  return (typeof p === "string" ? p : "").replace(/\\/g, "/").replace(/^\/+|\/+$/g, "");
+  return (typeof p === "string" ? p : "").trim().replace(/\\/g, "/").replace(/\/+/g, "/").replace(/^(?:\.\/)+/, "").replace(/^\/+|\/+$/g, "");
 }
 function parseExcludePrefixes(raw) {
   if (typeof raw !== "string") return [];
@@ -59,7 +59,7 @@ function shouldIncludePath(filePath, excludePrefixes) {
   return true;
 }
 function buildSnapshotName(prefix, isoDate) {
-  const safePrefix = (prefix || "vault-backup").trim().replace(/[^A-Za-z0-9_-]/g, "-") || "vault-backup";
+  const safePrefix = (prefix || "vault-backup").trim().replace(/[^A-Za-z0-9_-]/g, "-").replace(/-+/g, "-").replace(/^-+|-+$/g, "") || "vault-backup";
   const safeDate = (isoDate || "2026-12-05").replace(/[^0-9-]/g, "").slice(0, 10) || "2026-12-05";
   return `${safePrefix}-${safeDate}.zip`;
 }
@@ -70,20 +70,25 @@ function formatByteSize(bytes) {
   if (safe < 1024 * 1024 * 1024) return `${(safe / (1024 * 1024)).toFixed(2)} MB`;
   return `${(safe / (1024 * 1024 * 1024)).toFixed(2)} GB`;
 }
+function normalizeStatNumber(value) {
+  return Number.isFinite(value) && value >= 0 ? Math.round(value) : 0;
+}
 function buildSnapshotManifest(files, options) {
-  const cleanExcludes = (options.excludePrefixes || []).map(normalizeVaultPath).filter(Boolean);
-  const entries = [];
-  let totalBytes = 0;
+  const cleanExcludes = Array.from(new Set((options.excludePrefixes || []).map(normalizeVaultPath).filter(Boolean)));
+  const entryMap = /* @__PURE__ */ new Map();
   for (const f of Array.isArray(files) ? files : []) {
     if (!f || typeof f.path !== "string") continue;
     const norm = normalizeVaultPath(f.path);
     if (!shouldIncludePath(norm, cleanExcludes)) continue;
-    const size = Number.isFinite(f.size) && f.size >= 0 ? Math.round(f.size) : 0;
-    const mtime = Number.isFinite(f.mtime) && f.mtime >= 0 ? Math.round(f.mtime) : 0;
-    entries.push({ path: norm, size, mtime });
-    totalBytes += size;
+    const size = normalizeStatNumber(f.size);
+    const mtime = normalizeStatNumber(f.mtime);
+    entryMap.set(norm, { path: norm, size, mtime });
   }
-  entries.sort((a, b) => a.path.localeCompare(b.path));
+  const entries = Array.from(entryMap.values()).sort((a, b) => a.path.localeCompare(b.path));
+  let totalBytes = 0;
+  for (const entry of entries) {
+    totalBytes += entry.size;
+  }
   return {
     snapshotName: buildSnapshotName(options.prefix, options.isoDate),
     createdAt: options.isoDate || (/* @__PURE__ */ new Date()).toISOString(),
@@ -102,7 +107,11 @@ function verifySnapshotAgainstVault(manifest, currentFiles) {
     if (!f || typeof f.path !== "string") continue;
     const norm = normalizeVaultPath(f.path);
     if (shouldIncludePath(norm, manifest.excludedPrefixes || [])) {
-      currentMap.set(norm, { path: norm, size: f.size, mtime: f.mtime });
+      currentMap.set(norm, {
+        path: norm,
+        size: normalizeStatNumber(f.size),
+        mtime: normalizeStatNumber(f.mtime)
+      });
     }
   }
   const manifestMap = /* @__PURE__ */ new Map();
@@ -110,11 +119,13 @@ function verifySnapshotAgainstVault(manifest, currentFiles) {
   const modified = [];
   for (const entry of manifest.entries) {
     const norm = normalizeVaultPath(entry.path);
-    manifestMap.set(norm, entry);
+    const normSize = normalizeStatNumber(entry.size);
+    const normMtime = normalizeStatNumber(entry.mtime);
+    manifestMap.set(norm, { path: norm, size: normSize, mtime: normMtime });
     const live = currentMap.get(norm);
     if (!live) {
       missing.push(norm);
-    } else if (live.size !== entry.size || live.mtime !== entry.mtime) {
+    } else if (live.size !== normSize || live.mtime !== normMtime) {
       modified.push(norm);
     }
   }

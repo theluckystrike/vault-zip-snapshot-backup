@@ -66,4 +66,25 @@ describe('vault-zip-snapshot-backup', () => {
 		expect(PRO_MONTHLY_CHECKOUT_URL).toContain('tier_id=690564&frequency=recurring');
 		expect(PRO_VALUE_HEADLINE).toContain('278+');
 	});
+
+	it('normalizes repeated slashes, leading dot-slash segments, and duplicate entries', () => {
+		expect(shouldIncludePath('./.trash//old.md', ['.trash'])).toBe(false);
+		expect(buildSnapshotName('  My   Vault!! ', '2026-12-06T12:00:00Z')).toBe('My-Vault-2026-12-06.zip');
+
+		const manifest = buildSnapshotManifest(
+			[
+				{ path: './Notes//Alpha.md', size: 100.4, mtime: 1000.4 },
+				{ path: 'Notes\\Alpha.md', size: 120.2, mtime: 2000.3 },
+			],
+			{ prefix: 'daily', isoDate: '2026-12-06T12:00:00Z', excludePrefixes: ['.trash/', './.trash'] },
+		);
+		expect(manifest.fileCount).toBe(1);
+		expect(manifest.totalBytes).toBe(120);
+		expect(manifest.excludedPrefixes).toEqual(['.trash']);
+
+		const diff = verifySnapshotAgainstVault(manifest, [
+			{ path: 'Notes/Alpha.md', size: 120.2, mtime: 2000.3 },
+		]);
+		expect(diff).toEqual({ missing: [], modified: [], added: [] });
+	});
 });

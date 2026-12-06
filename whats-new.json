@@ -1,0 +1,9 @@
+{
+  "version": "1.1.1",
+  "date": "2026-12-06",
+  "highlights": [
+    "Normalized repeated slashes and leading dot-slash segments across vault paths and exclusion prefixes.",
+    "Deduplicated repeated file entries when building snapshot manifests so file counts and byte totals stay accurate.",
+    "Aligned size and mtime rounding during snapshot verification to avoid false modified alerts on fractional timestamps."
+  ]
+}
